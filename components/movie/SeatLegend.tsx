@@ -20,7 +20,7 @@ export function SeatLegend({ totalSeats, maxSeats = 8 }: SeatLegendProps) {
           Selected
         </li>
         <li className="flex items-center gap-2">
-          <span className="size-4 rounded-sm border border-primary/70 bg-primary" />
+          <span className="grid size-4 place-items-center rounded-sm border border-zinc-500/20 bg-zinc-500/10 text-[9px] text-muted-foreground/60">×</span>
           Taken
         </li>
         <li className="flex items-center gap-2">

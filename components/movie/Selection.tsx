@@ -1,17 +1,17 @@
-import { Armchair, ArrowRight } from "lucide-react";
+import { Armchair } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { HallId, HALLS } from "@/constants/halls";
-
+import Checkout from "../Checkout/Checkout";
 
 type Props = {
+  movieTitle: string;
   selectedSeats: string[];
   hall: HallId;
   selectedDate: Date;
   time: string | null;
 };
 
-export const Selection = ({ selectedSeats, hall, selectedDate, time }: Props) => {
+export const Selection = ({ movieTitle, selectedSeats, hall, selectedDate, time }: Props) => {
   const hallInfo = HALLS[hall];
 
   const totalPrice = selectedSeats.reduce((total, seat) => {
@@ -38,7 +38,7 @@ export const Selection = ({ selectedSeats, hall, selectedDate, time }: Props) =>
       </p>
 
       {selectedSeats.length === 0 ? (
-        <p className="text-muted-foreground mt-5 text-sm">Your perfect seats are waiting.</p>
+        <p className="text-muted-foreground mt-5 text-base">Your perfect seats are waiting.</p>
       ) : (
         <div className="flex flex-wrap gap-3 mt-8">
           {selectedSeats.map((seat) => {
@@ -46,7 +46,7 @@ export const Selection = ({ selectedSeats, hall, selectedDate, time }: Props) =>
             const price = isVip ? 40000 : 20000;
 
             return (
-              <div key={seat} className="border border-[#525252] rounded-xl px-3 py-2.25 text-xs">
+              <div key={seat} className="border border-[#525252] rounded-xl px-3 py-2.25 text-base ">
                 {seat} · ₮ {price.toLocaleString()}
               </div>
             );
@@ -54,17 +54,15 @@ export const Selection = ({ selectedSeats, hall, selectedDate, time }: Props) =>
         </div>
       )}
 
-      <div className="border-t border-[#383838] mt-5 pt-8 flex justify-between items-center">
-        <p className="text-muted-foreground text-sm ">{selectedSeats.length} seats</p>
+      <div className="border-t border-[#383838] mt-5 pt-5 flex justify-between items-center">
+        <p className="text-muted-foreground text-base ">{selectedSeats.length} seats</p>
 
         <p className="text-2xl font-bold">₮ {totalPrice.toLocaleString()}</p>
       </div>
 
-      <Button disabled={selectedSeats.length === 0} className="w-full mt-5 text-sm py-4 px-25 text-white dark:text-black">
-        Continue <ArrowRight className="ml-2" />
-      </Button>
+      <Checkout movieTitle={movieTitle} date={date} time={time ?? ""} hall={hall} seats={selectedSeats} total={totalPrice} />
 
-      <p className="text-center text-muted-foreground mt-5 text-[10px]">Seats are reserved when you confirm your booking.</p>
+      <p className="text-center text-muted-foreground mt-5 text-[15px]">Seats are reserved when you confirm your booking.</p>
     </div>
   );
 };
