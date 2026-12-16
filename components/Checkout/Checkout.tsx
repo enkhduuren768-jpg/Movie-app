@@ -26,11 +26,13 @@ export default function Checkout(props: Props) {
   const { movieTitle, date, time, seats, total, movieId } = props;
   const router = useRouter();
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const price = `₮ ${total.toLocaleString("en-US")}`;
   const info = `${date} · ${time} · Seats ${seats.join(", ")}`;
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setLoading(true);
     const data = Object.fromEntries(new FormData(e.currentTarget));
     const result = bookingSchema.safeParse(data);
 
@@ -47,6 +49,7 @@ export default function Checkout(props: Props) {
     await saveSeats(`${movieId}-${date}-${time}`, seats);
 
     toast.success("Your movie night is booked!");
+    setLoading(false);
     router.push(`/tickets/${id}`);
   }
 
@@ -86,7 +89,7 @@ export default function Checkout(props: Props) {
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <Button type="submit" className="w-full h-13 mt-1 text-lg">
-            Confirm booking · {price}
+            {loading ? "Loading..." : `Confirm booking · ${price}`}
           </Button>
         </form>
 
