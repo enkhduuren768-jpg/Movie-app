@@ -9,9 +9,11 @@ type Props = {
   hall: HallId;
   selectedDate: Date;
   time: string | null;
+  posterUrl?: string;
+  movieId: number;
 };
 
-export const Selection = ({ movieTitle, selectedSeats, hall, selectedDate, time }: Props) => {
+export const Selection = ({ movieTitle, selectedSeats, hall, selectedDate, time, posterUrl, movieId }: Props) => {
   const hallInfo = HALLS[hall];
 
   const totalPrice = selectedSeats.reduce((total, seat) => {
@@ -60,7 +62,7 @@ export const Selection = ({ movieTitle, selectedSeats, hall, selectedDate, time 
         <p className="text-2xl font-bold">₮ {totalPrice.toLocaleString()}</p>
       </div>
 
-      <Checkout movieTitle={movieTitle} date={date} time={time ?? ""} hall={hall} seats={selectedSeats} total={totalPrice} />
+      <Checkout movieId={movieId} movieTitle={movieTitle} posterUrl={posterUrl} date={date} time={time ?? ""} hall={hall} seats={selectedSeats} total={totalPrice} />
 
       <p className="text-center text-muted-foreground mt-5 text-[15px]">Seats are reserved when you confirm your booking.</p>
     </div>

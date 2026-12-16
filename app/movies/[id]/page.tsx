@@ -13,7 +13,14 @@ async function MovieDetails({ params }: { params: Promise<{ id: string }> }) {
     <>
       <Navbar />
       <MovieHero movie={movie} hall={movie.hall} />
-      <Booking movieTitle={movie.title} movieId={movie.id} hall={movie.hall} price={20000} showtimes={movie.time ? [movie.time] : []} />
+      <Booking
+        movieTitle={movie.title}
+        posterUrl={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+        movieId={movie.id}
+        hall={movie.hall}
+        price={20000}
+        showtimes={movie.time ? [movie.time] : []}
+      />
     </>
   );
 }
@@ -24,7 +31,7 @@ export default function MoviePage({ params }: { params: Promise<{ id: string }> 
       <Suspense fallback={<p className="p-10"></p>}>
         <MovieDetails params={params} />
       </Suspense>
-      <MovieFooter/>
+      <MovieFooter />
     </main>
   );
 }

@@ -4,15 +4,12 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { bookingSchema } from "@/lib/booking-schema";
-
-
+import { saveSeats, saveTicket } from "@/lib/cloud-storage";
 
 type Props = {
   movieTitle: string;
@@ -22,16 +19,17 @@ type Props = {
   hall: string;
   seats: string[];
   total: number;
+  movieId: number;
 };
 
 export default function Checkout(props: Props) {
-  const { movieTitle, date, time, seats, total } = props;
+  const { movieTitle, date, time, seats, total, movieId } = props;
   const router = useRouter();
   const [error, setError] = useState("");
   const price = `₮ ${total.toLocaleString("en-US")}`;
   const info = `${date} · ${time} · Seats ${seats.join(", ")}`;
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
     const result = bookingSchema.safeParse(data);
@@ -43,7 +41,11 @@ export default function Checkout(props: Props) {
 
     const id = crypto.randomUUID();
     const { fullName, phone } = result.data;
-    localStorage.setItem(`ticket-${id}`, JSON.stringify({ ...props, fullName, phoneEnd: phone.slice(-2) }));
+
+    await saveTicket(id, JSON.stringify({ ...props, fullName, phoneEnd: phone.slice(-2) }));
+
+    await saveSeats(`${movieId}-${date}-${time}`, seats);
+
     toast.success("Your movie night is booked!");
     router.push(`/tickets/${id}`);
   }

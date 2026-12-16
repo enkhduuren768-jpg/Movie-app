@@ -42,7 +42,11 @@ export const FeaturedMovie = ({ movie }: { movie: Movie }) => {
             </Button>
           </Link>
 
-          <Button className="flex border border-white/20 h-11 bg-[#1d1d1c] text-white rounded-[10px] hover:bg-gray-800 items-center justify-center px-5">
+          <Button
+            nativeButton={false}
+            render={<a href="#now-showing" />}
+            className="flex border border-white/20 h-11 bg-[#1d1d1c] text-white rounded-[10px] hover:bg-gray-800 items-center justify-center px-5"
+          >
             <CalendarDays size={15} className="mr-2" />
             <span className="text-sm font-medium">Browse lineup</span>
           </Button>

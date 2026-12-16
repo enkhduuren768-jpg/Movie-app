@@ -10,7 +10,7 @@ import { SeatMap } from "./SeatMap";
 import { getSeatPrice } from "@/constants/halls";
 import { type HallId } from "@/constants/halls";
 
-export function Booking({ hall, showtimes, movieId , movieTitle }: {movieTitle: string;  movieId: number; hall: string; price: number; showtimes: string[] }) {
+export function Booking({ hall, showtimes, movieId, movieTitle, posterUrl }: { movieTitle: string; posterUrl?: string; movieId: number; hall: string; price: number; showtimes: string[] }) {
   const [now, setNow] = useState<Date | null>(null);
   const [dayOffset, setDayOffset] = useState(0);
   const [time, setTime] = useState<string | null>(null);
@@ -96,7 +96,7 @@ export function Booking({ hall, showtimes, movieId , movieTitle }: {movieTitle: 
             </div>
           )}
         </div>
-        <Selection selectedSeats={selected} hall={hall as HallId} selectedDate={day} time={time} movieTitle={movieTitle} />
+        <Selection movieId={movieId} selectedSeats={selected} hall={hall as HallId} selectedDate={day} time={time} movieTitle={movieTitle} posterUrl={posterUrl} />
       </div>
     </div>
   );

@@ -21,11 +21,9 @@ export function Navbar() {
         </Link>
 
         <div className="gap-2 flex items-center">
-          <a href="/#now-showing" className="hidden text-sm sm:block text-muted-foreground">
-            Now showing
-          </a>
+          <Link href="/#now-showing">Now showing</Link>
           <Link href="/scan" aria-label="Scan ticket" className={cn(buttonVariants({ size: "icon", variant: "ghost" }))}>
-            <ScanLine />
+            <ScanLine size={20} />
           </Link>
           <ThemeToggle />
         </div>

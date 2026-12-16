@@ -17,20 +17,21 @@ function isSold(seed: string, seatId: string) {
   return (h >>> 0) % 100 < 15;
 }
 
-type SeatStatus = "removed" | "selected" | "vip" | "regular";
+type SeatStatus = "removed" | "selected" | "vip" | "regular"| "sold";
 
 function getRowLabel(rowIndex: number) {
   return String.fromCharCode(65 + rowIndex);
 }
 
-function getSeatStatus(hall: ReturnType<typeof getHall>, seatId: string, rowLabel: string, selected: string[]): SeatStatus {
+function getSeatStatus(hall: ReturnType<typeof getHall>, seatId: string, rowLabel: string, selected: string[], seed: string): SeatStatus {
   if (hall.removed.includes(seatId)) return "removed";
+  if (isSold(seed, seatId)) return "sold";
   if (selected.includes(seatId)) return "selected";
   if (hall.vipRows.includes(rowLabel)) return "vip";
   return "regular";
 }
 
-export function SeatMap({ hall: hallId, selected, onToggle }: SeatMapProps) {
+export function SeatMap({ hall: hallId, selected, onToggle, seed }: SeatMapProps) {
   const hall = getHall(hallId);
   const totalSeats = hall.rows * hall.columns - hall.removed.length;
 
@@ -55,7 +56,7 @@ export function SeatMap({ hall: hallId, selected, onToggle }: SeatMapProps) {
                 const col = columnIndex + 1;
                 const seatId = rowLabel + col;
                 const aisle = hall.aislesAfter.includes(col) ? "mr-6" : "";
-                const status = getSeatStatus(hall, seatId, rowLabel, selected);
+                const status = getSeatStatus(hall, seatId, rowLabel, selected, seed);
 
                 if (status === "removed") {
                   return <span key={`column-${columnIndex}`} className={`size-8 ${aisle}`} />;
@@ -67,6 +68,7 @@ export function SeatMap({ hall: hallId, selected, onToggle }: SeatMapProps) {
                     seat={{ id: seatId, number: col }}
                     vip={isVip}
                     chosen={status === "selected"}
+                    sold={status === "sold"}
                     className={aisle}
                     onPick={onToggle}
                   />

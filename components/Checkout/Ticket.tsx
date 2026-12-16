@@ -6,6 +6,7 @@ import { toPng } from "html-to-image";
 import { toast } from "sonner";
 import { Download, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Film } from "lucide-react";
 
 export type Booking = {
   movieTitle: string;
@@ -26,7 +27,7 @@ export default function Ticket({ id }: { id: string }) {
   const saved = useSyncExternalStore(
     subscribe,
     () => localStorage.getItem(`ticket-${id}`),
-    () => null,
+    () => null
   );
 
   if (!saved) return <p className="p-10 text-center">Ticket not found.</p>;
@@ -55,14 +56,14 @@ export default function Ticket({ id }: { id: string }) {
 
       <div ref={cardRef} className="overflow-hidden rounded-2xl border bg-card">
         <div className="flex justify-between bg-primary px-5 py-3 text-primary-foreground">
-          <span className="font-semibold">Box Office</span>
+          <span className="flex items-center gap-2 font-semibold">
+            <Film size={20} /> Box Office
+          </span>
           <span className="font-mono">ADMIT {booking.seats.length}</span>
         </div>
 
         <div className="flex items-center gap-4 border-b p-5">
-          {booking.posterUrl && (
-            <img src={booking.posterUrl} alt="" crossOrigin="anonymous" className="w-24 rounded-lg" />
-          )}
+          {booking.posterUrl && <img src={`https://image.tmdb.org/t/p/w500${booking.posterUrl}`} alt="" crossOrigin="anonymous" className="w-24 rounded-lg" />}
           <div>
             <h2 className="text-xl font-bold">{booking.movieTitle}</h2>
             <p className="text-muted-foreground">{booking.date}</p>
@@ -70,27 +71,47 @@ export default function Ticket({ id }: { id: string }) {
         </div>
 
         <div className="flex gap-8 border-b border-dashed p-5">
-          <div><p className="text-muted-foreground text-sm">Showtime</p><b>{booking.time}</b></div>
-          <div><p className="text-muted-foreground text-sm">Hall</p><b>{booking.hall}</b></div>
-          <div><p className="text-muted-foreground text-sm">Seats</p><b>{booking.seats.join(", ")}</b></div>
+          <div>
+            <p className="text-muted-foreground text-sm">Showtime</p>
+            <b>{booking.time}</b>
+          </div>
+          <div>
+            <p className="text-muted-foreground text-sm">Hall</p>
+            <b>{booking.hall}</b>
+          </div>
+          <div>
+            <p className="text-muted-foreground text-sm">Seats</p>
+            <b className="rounded border border-border bg-muted px-2 py-0.5 font-mono text-sm">{booking.seats.join(", ")}</b>
+          </div>
         </div>
 
         <div className="space-y-2 p-5">
           <p className="text-muted-foreground text-sm">Ticket holder</p>
           <p className="text-lg font-bold">{booking.fullName}</p>
           <p className="text-muted-foreground">•••• ••{booking.phoneEnd}</p>
-          <p>Total <b>₮ {booking.total.toLocaleString("en-US")}</b></p>
+          <p>
+            Total <b>₮ {booking.total.toLocaleString("en-US")}</b>
+          </p>
           <p className="text-muted-foreground font-mono text-xs">{id}</p>
+          <div className="flex items-center gap-4 border-b "></div>
           <div className="mx-auto w-fit bg-white p-4">
-            <QRCodeSVG value={id} size={180} />
+            <QRCodeSVG value={id} size={160} />
           </div>
           <p className="text-center text-sm font-semibold">Scan at the entrance</p>
         </div>
       </div>
+      <div className=" mt-4 leading-relaxed text-muted-foreground">
+        <p className="text-foreground text-xl">Save your ticket before you leave.</p>
+        <p className="text-[#737373] justify-center items-center text-base  ">Download it or take a screenshot with the QR code visible.</p>
+      </div>
 
       <div className="flex gap-3">
-        <Button className="flex-1" onClick={download}><Download /> Download ticket</Button>
-        <Button variant="outline" onClick={share}><Share2 /> Share</Button>
+        <Button className="flex-1 h-12" onClick={download}>
+          <Download /> Download ticket
+        </Button>
+        <Button variant="outline" className="h-12" onClick={share}>
+          <Share2 /> Share
+        </Button>
       </div>
     </div>
   );
