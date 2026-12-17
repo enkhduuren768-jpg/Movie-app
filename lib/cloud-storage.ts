@@ -6,6 +6,14 @@ export const saveTicket = async (ticketId: string, data: string) => {
   await put(`tickets/${ticketId}.json`, data, { access: "private", allowOverwrite: true, contentType: "application/json" });
 };
 
+export const getTicket = async (ticketId: string) => {
+  const previousData = await get(`tickets/${ticketId}.json`, { access: "private" });
+
+  const ticket = JSON.parse(await new Response(previousData?.stream).text());
+
+  return ticket;
+};
+
 export const saveSeats = async (seatFileId: string, seats: string[]) => {
   const previousData = await get(`seats/${seatFileId}.json`, { access: "private" });
 

@@ -44,7 +44,7 @@ export default function Checkout(props: Props) {
     const id = crypto.randomUUID();
     const { fullName, phone } = result.data;
 
-    await saveTicket(id, JSON.stringify({ ...props, fullName, phoneEnd: phone.slice(-2) }));
+    await saveTicket(id, JSON.stringify({ ...props, status: "pending", fullName, phoneEnd: phone.slice(-2) }));
 
     await saveSeats(`${movieId}-${date}-${time}`, seats);
 

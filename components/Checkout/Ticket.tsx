@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
+import { useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { toPng } from "html-to-image";
 import { toast } from "sonner";
 import { Download, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Film } from "lucide-react";
+import { StaffPin } from "./StaffPin";
 
 export type Booking = {
   movieTitle: string;
@@ -20,18 +21,8 @@ export type Booking = {
   phoneEnd: string;
 };
 
-const subscribe = () => () => {};
-
-export default function Ticket({ id }: { id: string }) {
+export default function Ticket({ booking, id, qr }: { id: string; booking: Booking; qr: string | string[] }) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const saved = useSyncExternalStore(
-    subscribe,
-    () => localStorage.getItem(`ticket-${id}`),
-    () => null
-  );
-
-  if (!saved) return <p className="p-10 text-center">Ticket not found.</p>;
-  const booking: Booking = JSON.parse(saved);
 
   async function download() {
     if (!cardRef.current) return;
@@ -95,7 +86,7 @@ export default function Ticket({ id }: { id: string }) {
           <p className="text-muted-foreground font-mono text-xs">{id}</p>
           <div className="flex items-center gap-4 border-b "></div>
           <div className="mx-auto w-fit bg-white p-4">
-            <QRCodeSVG value={id} size={160} />
+            <QRCodeSVG value={`/tickets/${id}?qr=1`} size={160} />
           </div>
           <p className="text-center text-sm font-semibold">Scan at the entrance</p>
         </div>
@@ -113,6 +104,8 @@ export default function Ticket({ id }: { id: string }) {
           <Share2 /> Share
         </Button>
       </div>
+
+      {qr === "1" && <StaffPin />}
     </div>
   );
 }
