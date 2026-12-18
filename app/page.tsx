@@ -1,7 +1,6 @@
 import { FeaturedMovie } from "@/components/home/FeaturedMovie";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { getMovies } from "@/lib/tmdb";
-import { Clapperboard, ScanLine } from "lucide-react";
 import { Lineup } from "@/components/home/LineUp";
 import { MovieFooter } from "@/components/home/MovieFooter";
 import { Navbar } from "@/components/layout/Navbar";

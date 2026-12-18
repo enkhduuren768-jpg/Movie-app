@@ -1,22 +1,42 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { checkInTicket } from "@/lib/cloud-storage";
 
-export const StaffPin = () => {
+type StaffPinProps = {
+  ticketId: string;
+};
+
+export const StaffPin = ({ ticketId }: StaffPinProps) => {
+  const router = useRouter();
+
   const [isCheckedIn, setIsCheckedIn] = useState(false);
   const [staffPin, setStaffPin] = useState("");
   const [isCheckingIn, setIsCheckingIn] = useState(false);
   const [checkInMessage, setCheckInMessage] = useState("");
 
-  const handleCheckIn = () => {
-    if (staffPin.length !== 4) return;
+  const handleCheckIn = async () => {
+    if (staffPin.length !== 4 || isCheckingIn || isCheckedIn) return;
 
     setIsCheckingIn(true);
+    setCheckInMessage("");
 
-    setIsCheckedIn(true);
-    setCheckInMessage("Check-in successful!");
+    try {
+      await checkInTicket(ticketId);
 
-    setIsCheckingIn(false);
+      setIsCheckedIn(true);
+      setCheckInMessage("Check-in successful!");
+
+      setTimeout(() => {
+        router.replace("/scan");
+      }, 1500);
+    } catch (error) {
+      console.error(error);
+      setCheckInMessage("Check-in failed. Please try again.");
+    } finally {
+      setIsCheckingIn(false);
+    }
   };
 
   return (
@@ -35,12 +55,17 @@ export const StaffPin = () => {
           inputMode="numeric"
           maxLength={4}
           value={staffPin}
-          onChange={(e) => setStaffPin(e.target.value)}
-          disabled={isCheckedIn}
+          onChange={(e) => setStaffPin(e.target.value.replace(/\D/g, ""))}
+          disabled={isCheckedIn || isCheckingIn}
           className="h-12 w-full rounded-xl border border-border bg-background px-4 text-lg tracking-widest"
         />
 
-        <button onClick={handleCheckIn} disabled={isCheckedIn || isCheckingIn || staffPin.length !== 4} className="h-12 rounded-xl bg-white px-4 font-semibold text-black disabled:opacity-50">
+        <button
+          type="button"
+          onClick={handleCheckIn}
+          disabled={isCheckedIn || isCheckingIn || staffPin.length !== 4}
+          className="h-12 rounded-xl bg-white px-4 font-semibold text-black disabled:opacity-50"
+        >
           {isCheckedIn ? "Checked in" : isCheckingIn ? "Checking..." : "Check in ticket"}
         </button>
       </div>

@@ -10,7 +10,7 @@ import { ThemeToggle } from "./ThemeToggle";
 export function Navbar() {
   return (
     <header className="z-40 bg-background/80 sticky border-border backdrop-blur-xl top-0 border-b">
-      <nav className="flex max-w-7xl px-5 items-center sm:px-8 mx-auto justify-between h-16">
+      <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8">
         <Link href="/" className="text-2xl items-center tracking-tight flex font-black gap-2">
           <span className="p-2 bg-primary text-primary-foreground rounded-lg">
             <Clapperboard size={22} aria-hidden="true" />

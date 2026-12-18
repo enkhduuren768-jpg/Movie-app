@@ -85,7 +85,7 @@ export default function Ticket({ booking, id, qr }: { id: string; booking: Booki
           </p>
           <p className="text-muted-foreground font-mono text-xs">{id}</p>
           <div className="flex items-center gap-4 border-b "></div>
-          <div className="mx-auto w-fit bg-white p-4">
+          <div className="mx-auto w-fit bg-white rounded-2xl p-4">
             <QRCodeSVG value={`/tickets/${id}?qr=1`} size={160} />
           </div>
           <p className="text-center text-sm font-semibold">Scan at the entrance</p>
@@ -105,7 +105,7 @@ export default function Ticket({ booking, id, qr }: { id: string; booking: Booki
         </Button>
       </div>
 
-      {qr === "1" && <StaffPin />}
+      {qr === "1" && <StaffPin ticketId={id} />}
     </div>
   );
 }

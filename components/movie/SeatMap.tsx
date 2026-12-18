@@ -7,37 +7,39 @@ type SeatMapProps = {
   selected: string[];
   onToggle: (seatId: string) => void;
   seed: string;
+  soldSeats: string[];
+  checkedInSeats: string[];
 };
-function isSold(seed: string, seatId: string) {
-  let h = 2166136261;
-  for (const ch of `${seed}-${seatId}`) {
-    h ^= ch.charCodeAt(0);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0) % 100 < 15;
-}
 
-type SeatStatus = "removed" | "selected" | "vip" | "regular"| "sold";
+type SeatStatus = "removed" | "selected" | "vip" | "regular" | "sold" | "checkedIn";
 
 function getRowLabel(rowIndex: number) {
   return String.fromCharCode(65 + rowIndex);
 }
 
-function getSeatStatus(hall: ReturnType<typeof getHall>, seatId: string, rowLabel: string, selected: string[], seed: string): SeatStatus {
+function getSeatStatus(hall: ReturnType<typeof getHall>, seatId: string, rowLabel: string, selected: string[], soldSeats: string[], checkedInSeats: string[]): SeatStatus {
   if (hall.removed.includes(seatId)) return "removed";
-  if (isSold(seed, seatId)) return "sold";
+
+  if (checkedInSeats.includes(seatId)) return "checkedIn";
+
+  if (soldSeats.includes(seatId)) return "sold";
+
   if (selected.includes(seatId)) return "selected";
+
   if (hall.vipRows.includes(rowLabel)) return "vip";
+
   return "regular";
 }
 
-export function SeatMap({ hall: hallId, selected, onToggle, seed }: SeatMapProps) {
+export function SeatMap({ hall: hallId, selected, onToggle, soldSeats, checkedInSeats }: SeatMapProps) {
   const hall = getHall(hallId);
+
   const totalSeats = hall.rows * hall.columns - hall.removed.length;
 
   return (
-    <div className="mt-6 rounded-2xl border p-6">
+    <div className="overflow-x-auto rounded-2xl border bg-card px-4 py-10 max-w-3xl w-full">
       <div className="mx-auto h-10 w-2/3 rounded-t-[50%] border-t-4 border-foreground/30 bg-gradient-to-b from-foreground/10 to-transparent" />
+
       <p className="mb-8 mt-2 text-center text-xs tracking-widest text-muted-foreground">SCREEN THIS WAY</p>
 
       <div className="space-y-2 overflow-x-auto">
@@ -56,7 +58,8 @@ export function SeatMap({ hall: hallId, selected, onToggle, seed }: SeatMapProps
                 const col = columnIndex + 1;
                 const seatId = rowLabel + col;
                 const aisle = hall.aislesAfter.includes(col) ? "mr-6" : "";
-                const status = getSeatStatus(hall, seatId, rowLabel, selected, seed);
+
+                const status = getSeatStatus(hall, seatId, rowLabel, selected, soldSeats, checkedInSeats);
 
                 if (status === "removed") {
                   return <span key={`column-${columnIndex}`} className={`size-8 ${aisle}`} />;
@@ -66,9 +69,10 @@ export function SeatMap({ hall: hallId, selected, onToggle, seed }: SeatMapProps
                   <SeatButton
                     key={`column-${columnIndex}`}
                     seat={{ id: seatId, number: col }}
-                    vip={isVip}
+                    vip={status === "vip"}
                     chosen={status === "selected"}
                     sold={status === "sold"}
+                    checkedIn={status === "checkedIn"}
                     className={aisle}
                     onPick={onToggle}
                   />

@@ -32,25 +32,46 @@ export default function Checkout(props: Props) {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (loading) return;
+
     setLoading(true);
-    const data = Object.fromEntries(new FormData(e.currentTarget));
-    const result = bookingSchema.safeParse(data);
+    setError("");
 
-    if (!result.success) {
-      setError(result.error.issues[0].message);
-      return;
+    try {
+      const data = Object.fromEntries(new FormData(e.currentTarget));
+      const result = bookingSchema.safeParse(data);
+
+      if (!result.success) {
+        setError(result.error.issues[0].message);
+        return;
+      }
+
+      const id = crypto.randomUUID();
+      const { fullName, phone } = result.data;
+
+      await saveTicket(
+        id,
+        JSON.stringify({
+          ...props,
+          status: "pending",
+          fullName,
+          phoneEnd: phone.slice(-2),
+        })
+      );
+
+      await saveSeats(`${movieId}-${date}-${time}`, seats);
+
+      console.log("SAVED SEATS:", `${movieId}-${date}-${time}`, seats);
+
+      toast.success("Your movie night is booked!");
+      router.push(`/tickets/${id}`);
+    } catch (error) {
+      console.error("BOOKING SAVE ERROR:", error);
+      toast.error("Booking failed. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    const id = crypto.randomUUID();
-    const { fullName, phone } = result.data;
-
-    await saveTicket(id, JSON.stringify({ ...props, status: "pending", fullName, phoneEnd: phone.slice(-2) }));
-
-    await saveSeats(`${movieId}-${date}-${time}`, seats);
-
-    toast.success("Your movie night is booked!");
-    setLoading(false);
-    router.push(`/tickets/${id}`);
   }
 
   return (

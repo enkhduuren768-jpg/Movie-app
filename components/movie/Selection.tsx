@@ -1,7 +1,16 @@
-import { Armchair } from "lucide-react";
+"use client";
 
+import { useMemo, useState } from "react";
+import { Armchair, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { HallId, HALLS } from "@/constants/halls";
 import Checkout from "../Checkout/Checkout";
+
+const VIP_PRICE = 40000;
+const STANDARD_PRICE = 20000;
+
+const formatMoney = (value: number) => `₮ ${value.toLocaleString()}`;
 
 type Props = {
   movieTitle: string;
@@ -14,57 +23,96 @@ type Props = {
 };
 
 export const Selection = ({ movieTitle, selectedSeats, hall, selectedDate, time, posterUrl, movieId }: Props) => {
+  const [sheetOpen, setSheetOpen] = useState(false);
+
   const hallInfo = HALLS[hall];
 
-  const totalPrice = selectedSeats.reduce((total, seat) => {
-    const isVip = hallInfo.vipRows.includes(seat[0]);
-    return total + (isVip ? 40000 : 20000);
-  }, 0);
+  const seats = useMemo(
+    () =>
+      selectedSeats.map((id) => ({
+        id,
+        price: hallInfo.vipRows.includes(id.charAt(0)) ? VIP_PRICE : STANDARD_PRICE,
+      })),
+    [selectedSeats, hallInfo]
+  );
 
-  const date = new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(selectedDate);
+  const total = useMemo(() => seats.reduce((sum, seat) => sum + seat.price, 0), [seats]);
 
-  return (
-    <div className="text-black dark:bg-[#171717] w-75  border border-[#383838] h-fit rounded-3xl p-8 dark:text-white">
-      <div className="flex items-center gap-3 text-sm font-semibold">
-        <Armchair size={18} />
-        Your selection
+  const date = useMemo(
+    () =>
+      new Intl.DateTimeFormat("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }).format(selectedDate),
+    [selectedDate]
+  );
+
+  const count = seats.length;
+  const seatLabel = count === 1 ? "seat" : "seats";
+
+  const summary = (
+    <div className="space-y-5">
+      <div className="flex items-center gap-2 text-sm font-semibold">
+        <Armchair size={18} className="text-primary dark:text-stone-200" />
+        <p>Your selection</p>
       </div>
 
-      <p className="text-muted-foreground mt-5 text-sm">
-        {date} · {time || "Choose a showtime"} · Hall {hall}
+      <p className="text-sm text-muted-foreground">
+        {date} · {time ?? "Choose a showtime"} · Hall {hall}
       </p>
 
-      {selectedSeats.length === 0 ? (
-        <p className="text-muted-foreground mt-5 text-base">Your perfect seats are waiting.</p>
+      {count === 0 ? (
+        <p className="text-muted-foreground">Your perfect seats are waiting.</p>
       ) : (
-        <div className="flex flex-wrap gap-3 mt-8">
-          {selectedSeats.map((seat) => {
-            const isVip = hallInfo.vipRows.includes(seat[0]);
-            const price = isVip ? 40000 : 20000;
-
-            return (
-              <div key={seat} className="border border-[#525252] rounded-xl px-3 py-2.25 text-base ">
-                {seat} · ₮ {price.toLocaleString()}
-              </div>
-            );
-          })}
-        </div>
+        <ul className="flex flex-wrap gap-2">
+          {seats.map((seat) => (
+            <li key={seat.id} className="rounded-xl border px-3 py-1.5 text-sm">
+              {seat.id} · {formatMoney(seat.price)}
+            </li>
+          ))}
+        </ul>
       )}
 
-      <div className="border-t border-[#383838] mt-5 pt-5 flex justify-between items-center">
-        <p className="text-muted-foreground text-base ">{selectedSeats.length} seats</p>
-
-        <p className="text-2xl font-bold">₮ {totalPrice.toLocaleString()}</p>
+      <div className="flex items-center justify-between border-t pt-4">
+        <span className="text-sm text-muted-foreground">
+          {count} {seatLabel}
+        </span>
+        <span className="text-3xl font-bold">{formatMoney(total)}</span>
       </div>
 
-      <Checkout movieId={movieId} movieTitle={movieTitle} posterUrl={posterUrl} date={date} time={time ?? ""} hall={hall} seats={selectedSeats} total={totalPrice} />
+      <Checkout movieId={movieId} movieTitle={movieTitle} posterUrl={posterUrl} date={date} time={time ?? ""} hall={hall} seats={selectedSeats} total={total} />
 
-      <p className="text-center text-muted-foreground mt-5 text-[15px]">Seats are reserved when you confirm your booking.</p>
+      <p className="text-center text-xs text-muted-foreground">Seats are reserved when you confirm your booking.</p>
     </div>
+  );
+
+  return (
+    <>
+      <div className="sticky top-28 hidden h-fit rounded-2xl border bg-card p-6 text-card-foreground lg:block lg:w-80 lg:shrink-0">{summary}</div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t bg-background/95 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+        <div>
+          <p className="text-sm font-semibold">{formatMoney(total)}</p>
+          <p className="text-xs text-muted-foreground">
+            {count} {seatLabel} selected
+          </p>
+        </div>
+
+        <Button className="h-11 px-5" disabled={count === 0} onClick={() => setSheetOpen(true)}>
+          Review seats <ArrowRight />
+        </Button>
+      </div>
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-2xl px-5 pb-8 lg:hidden">
+          <SheetHeader className="p-4">
+            <SheetTitle className="text-base font-medium">Your selection</SheetTitle>
+          </SheetHeader>
+          <div className="mt-6">{summary}</div>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 };

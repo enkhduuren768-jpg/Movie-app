@@ -19,24 +19,31 @@ function Scanner({ onResult }: { onResult: (value: string) => void }) {
 export default function ScanView() {
   const [on, setOn] = useState(false);
   const [result, setResult] = useState("");
+  const [scanning, setScanning] = useState(false);
   const { push } = useRouter();
+
+  const handleResult = (value: string) => {
+    if (scanning) return;
+
+    setScanning(true);
+    setResult(value);
+    setOn(false);
+
+    push(value);
+  };
 
   return (
     <section className="mx-auto max-w-3xl px-6 py-16">
       <p className="text-sm text-muted-foreground">CINEMA ENTRANCE</p>
+
       <h1 className="mt-4 text-4xl font-black tracking-tight">Scan. Check. Enjoy.</h1>
+
       <p className="mt-5 max-w-xl text-sm text-muted-foreground">Scan a guest’s ticket to view their booking. Staff PIN is required to check in.</p>
 
       <div className="mx-auto mt-12 max-w-xl rounded-3xl border p-8">
         <div className="mx-auto aspect-4/3 w-full max-w-md overflow-hidden rounded-2xl bg-black">
           {on ? (
-            <Scanner
-              onResult={(value) => {
-                setResult(value);
-                setOn(false);
-                push(value);
-              }}
-            />
+            <Scanner onResult={handleResult} />
           ) : (
             <div className="grid h-full place-items-center text-center text-muted-foreground">
               <div>
@@ -47,8 +54,16 @@ export default function ScanView() {
           )}
         </div>
 
-        <Button onClick={() => setOn((v) => !v)} className="mx-auto mt-8 flex h-14 w-full max-w-md text-lg">
-          <Camera className="mr-2" /> {on ? "Stop camera" : "Enable camera"}
+        <Button
+          onClick={() => {
+            setResult("");
+            setScanning(false);
+            setOn((v) => !v);
+          }}
+          className="mx-auto mt-8 flex h-14 w-full max-w-md text-lg"
+        >
+          <Camera className="mr-2" />
+          {on ? "Stop camera" : "Enable camera"}
         </Button>
 
         {result && (
@@ -58,7 +73,7 @@ export default function ScanView() {
           </p>
         )}
 
-        <p className="mt-4 text-base leading-5 text-[#A1A1A1]">Camera access requires HTTPS or localhost. Scan only Box Office tickets. The camera stops after a successful scan.</p>
+        <p className="mt-4 text-base leading-5 text-[#A1A1A1]">Camera access requires HTTPS or localhost. Scan only Box Office tickets.</p>
       </div>
     </section>
   );

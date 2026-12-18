@@ -5,6 +5,7 @@ import { MovieFooter } from "@/components/home/MovieFooter";
 import { getTicket } from "@/lib/cloud-storage";
 
 
+
 export default async function TicketPage({ params, searchParams }: PageProps<"/tickets/[id]">) {
   const { id } = await params;
 
